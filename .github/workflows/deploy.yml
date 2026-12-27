@@ -1,0 +1,81 @@
+name: CI/CD — Build, Test & Deploy Portfolio
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Test & Build (GitHub-hosted)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npx vitest run --pool=threads --maxWorkers=4 --testTimeout=15000
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-dist
+          path: dist/
+          retention-days: 3
+
+  deploy:
+    name: Deploy to adalbertodev.halloom.xyz
+    needs: ci
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, linux, x64, dell-server, portfolio]
+    concurrency:
+      group: deploy-adalberto-portfolio
+      cancel-in-progress: false
+    steps:
+      - name: Download built artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: portfolio-dist
+          path: deploy-dist
+
+      - name: Publish dist to /srv/abanks/adalberto-portfolio/dist
+        run: |
+          set -euo pipefail
+          TARGET="/srv/abanks/adalberto-portfolio/dist"
+
+          NEW_JS=$(grep -oE 'index-[A-Za-z0-9_-]+\.js' deploy-dist/index.html | head -n 1)
+          NEW_CSS=$(grep -oE 'index-[A-Za-z0-9_-]+\.css' deploy-dist/index.html | head -n 1)
+          echo "Deploying bundles: JS=$NEW_JS CSS=$NEW_CSS"
+
+          cp -a deploy-dist/. "$TARGET/"
+
+          if [ -n "$NEW_JS" ] && [ -n "$NEW_CSS" ]; then
+            find "$TARGET/assets" -maxdepth 1 -name 'index-*' ! -name "$NEW_JS" ! -name "$NEW_CSS" -delete
+          fi
+
+          chmod -R a+rX "$TARGET" 2>/dev/null || true
+
+      - name: Verify live domain serves new build
+        run: |
+          set -euo pipefail
+          NEW_JS=$(grep -oE 'index-[A-Za-z0-9_-]+\.js' deploy-dist/index.html | head -n 1)
+          LIVE_HTML=$(curl -fsSL "https://adalbertodev.halloom.xyz/?ci=$(date +%s)")
+          echo "$LIVE_HTML" | grep -q "$NEW_JS"
+          echo "Verified live production serves $NEW_JS"
