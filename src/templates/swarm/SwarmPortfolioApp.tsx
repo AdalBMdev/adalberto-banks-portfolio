@@ -67,6 +67,12 @@ const SECTION_META: Record<
     bubbleEs: '¿Tienes un reto backend? ¡Escríbeme!',
     bubbleEn: 'Got a backend challenge? Reach out!',
   },
+  footer: {
+    labelEs: 'FIN · ¡GRACIAS!',
+    labelEn: 'END · THANKS!',
+    bubbleEs: '¡Gracias por llegar hasta aquí! Escríbeme arriba y construyamos algo genial.',
+    bubbleEn: 'Thanks for scrolling all the way down! Reach out above and let’s build something great.',
+  },
 }
 
 const getProjectComment = (title: string, locale: Locale): string => {
@@ -188,6 +194,7 @@ export function SwarmPortfolioApp({
   const [introDone, setIntroDone] = useState<boolean>(() => prefersReducedMotion)
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
   const [isScrolled, setIsScrolled] = useState(false)
+  const [isAtFooter, setIsAtFooter] = useState(false)
   const [activeSectionId, setActiveSectionId] = useState<string>('top')
   const [sectionBubble, setSectionBubble] = useState<string | null>(null)
   const bubbleTimerRef = useRef<number | null>(null)
@@ -216,7 +223,19 @@ export function SwarmPortfolioApp({
       setIsScrolled(y > 32)
 
       if (y < 140) {
+        setIsAtFooter(false)
         setActiveSectionId('top')
+        return
+      }
+
+      const footerEl = document.querySelector<HTMLElement>('.swarm-app footer.ed-footer')
+      const atBottom =
+        (footerEl ? footerEl.getBoundingClientRect().top <= window.innerHeight - 90 : false) ||
+        y + window.innerHeight >= document.documentElement.scrollHeight - 72
+
+      setIsAtFooter(atBottom)
+      if (atBottom) {
+        setActiveSectionId('footer')
         return
       }
 
@@ -242,11 +261,16 @@ export function SwarmPortfolioApp({
     }
   }, [introDone, selectedProject])
 
-  // Brief auto-dismissing comic micro-bubble when entering a section
+  // Brief auto-dismissing comic micro-bubble when entering a section (stays persistent at footer!)
   useEffect(() => {
     const meta = SECTION_META[activeSectionId]
     if (!meta || !introDone) {
       setSectionBubble(null)
+      return
+    }
+    if (activeSectionId === 'footer') {
+      if (bubbleTimerRef.current) window.clearTimeout(bubbleTimerRef.current)
+      setSectionBubble(locale === 'es' ? meta.bubbleEs : meta.bubbleEn)
       return
     }
     showAvatarComment(locale === 'es' ? meta.bubbleEs : meta.bubbleEn, 3200)
@@ -301,7 +325,7 @@ export function SwarmPortfolioApp({
         reducedMotion={prefersReducedMotion}
       />
 
-      {/* ACT 2: Corner Avatar Desk with live section & commentary */}
+      {/* ACT 2: Corner Avatar Desk with live section & footer farewell bubble */}
       <CursorSwarmEngine
         theme={theme}
         morphProgressRef={morphProgressRef}
@@ -309,6 +333,7 @@ export function SwarmPortfolioApp({
         reducedMotion={prefersReducedMotion}
         activeSectionLabel={activeSectionLabel}
         sectionBubble={sectionBubble}
+        isAtFooter={isAtFooter}
       />
 
       {/* FULL-PORTFOLIO 60FPS FIGMA CHOREOGRAPHY DIRECTOR (Header + Hero individual, 01-06 + Footer on scroll) */}

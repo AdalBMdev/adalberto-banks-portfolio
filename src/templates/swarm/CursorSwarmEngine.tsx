@@ -9,6 +9,7 @@ interface CursorSwarmEngineProps {
   reducedMotion: boolean
   activeSectionLabel?: string
   sectionBubble?: string | null
+  isAtFooter?: boolean
 }
 
 interface AgentProfile {
@@ -68,6 +69,7 @@ export function CursorSwarmEngine({
   reducedMotion,
   activeSectionLabel = 'HERO',
   sectionBubble = null,
+  isAtFooter = false,
 }: CursorSwarmEngineProps) {
   const cursorRefs = useRef<(HTMLDivElement | null)[]>([])
   const boxRefs = useRef<(HTMLDivElement | null)[]>([])
@@ -601,17 +603,24 @@ export function CursorSwarmEngine({
         </div>
       ))}
 
-      {/* Corner Cartoon Avatar + Desk Portal showing live active section & cursor train */}
-      <div ref={portalRef} className="swarm-portal-dock" data-active="false">
+      {/* Corner Cartoon Avatar + Desk Portal showing live active section & farewell bubble in footer */}
+      <div
+        ref={portalRef}
+        className={`swarm-portal-dock${isAtFooter ? ' is-at-footer' : ''}`}
+        data-active="false"
+      >
         {sectionBubble ? (
-          <div className="swarm-dock-bubble" key={sectionBubble}>
+          <div
+            className={`swarm-dock-bubble${isAtFooter ? ' is-footer-bubble' : ''}`}
+            key={sectionBubble}
+          >
             <span>{sectionBubble}</span>
           </div>
         ) : null}
 
         <CartoonAvatarDeskSvg
           variant="dock"
-          pose="idle"
+          pose={isAtFooter ? 'wave' : 'idle'}
           activeSectionLabel={activeSectionLabel}
           screenRef={portalScreenRef}
         />

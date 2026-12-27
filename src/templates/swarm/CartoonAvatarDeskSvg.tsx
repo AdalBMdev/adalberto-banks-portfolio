@@ -55,7 +55,7 @@ export function CartoonAvatarDeskSvg({
   }, [fullPrompt, pose, variant])
 
   const imageSrc =
-    pose === 'wave' && variant === 'hero'
+    pose === 'wave'
       ? '/images/cartoon-desk.png'
       : '/images/cartoon-desk-working.png'
 
