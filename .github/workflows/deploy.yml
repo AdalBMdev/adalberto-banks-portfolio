@@ -64,7 +64,7 @@ jobs:
           NEW_CSS=$(grep -oE 'index-[A-Za-z0-9_-]+\.css' deploy-dist/index.html | head -n 1)
           echo "Deploying bundles: JS=$NEW_JS CSS=$NEW_CSS"
 
-          cp -a deploy-dist/. "$TARGET/"
+          cp -rf deploy-dist/. "$TARGET/"
 
           if [ -n "$NEW_JS" ] && [ -n "$NEW_CSS" ]; then
             find "$TARGET/assets" -maxdepth 1 -name 'index-*' ! -name "$NEW_JS" ! -name "$NEW_CSS" -delete
