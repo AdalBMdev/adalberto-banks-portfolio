@@ -1550,11 +1550,14 @@
   overflow-wrap: anywhere;
 }
 
-/* ── 07 · CONTACT — AUTHENTIC CALIFA/SWARM-SITE FIGMA STUDIO ── */
+/* ── 07 · CONTACT — AUTHENTIC CALIFA/SWARM-SITE FIGMA STUDIO (FULL FINAL VIEW WITH FOOTER) ── */
 .sw-figma-contact {
   position: relative;
-  padding-top: 56px;
-  padding-left: 20px;
+  min-height: calc(100dvh - 246px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px 0 26px 20px;
   overflow: hidden;
   --fg-blue: #0d99ff;
   --fg-red: #f24e1e;
@@ -1674,7 +1677,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 24px;
+  margin-bottom: 14px;
 }
 
 .sw-figma-replay {
@@ -1724,7 +1727,7 @@
   margin: 0;
   font-family: var(--ed-serif);
   font-weight: 400;
-  font-size: clamp(2.1rem, 4.8vw, 3.8rem);
+  font-size: clamp(1.9rem, 3.6vw, 3.05rem);
   line-height: 1.04;
   letter-spacing: -0.02em;
   color: var(--ed-ink);
@@ -1843,9 +1846,9 @@
 .sw-fhead {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
-  gap: clamp(24px, 4vw, 56px);
+  gap: clamp(20px, 3.6vw, 52px);
   align-items: start;
-  margin-bottom: clamp(36px, 5vw, 56px);
+  margin-bottom: clamp(20px, 3.2vh, 36px);
 }
 
 .sw-fhead__left,
@@ -1894,8 +1897,8 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: clamp(24px, 3.2vw, 38px) clamp(18px, 2.6vw, 32px);
+  gap: 8px;
+  padding: clamp(16px, 2.2vh, 26px) clamp(18px, 2.4vw, 28px);
   text-decoration: none;
   color: var(--ed-ink);
   min-width: 0;
@@ -1968,6 +1971,12 @@
 }
 
 @media (max-width: 900px) {
+  .sw-figma-contact {
+    min-height: auto;
+    padding-top: 48px;
+    padding-bottom: 36px;
+  }
+
   .sw-fhead {
     grid-template-columns: 1fr;
     gap: 16px;
@@ -2140,10 +2149,10 @@
   position: relative;
   z-index: 2;
   border-top: 1px solid var(--ed-border);
-  min-height: 210px;
+  min-height: 186px;
   display: flex;
   align-items: center;
-  padding: 36px 0 42px;
+  padding: 24px 0 28px;
 }
 
 .ed-footer__inner {
